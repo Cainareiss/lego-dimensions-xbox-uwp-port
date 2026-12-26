@@ -1,0 +1,35 @@
+# Local game inputs and extracted data
+/game/
+/game-data/
+/roms/
+*.iso
+*.xiso
+*.xex
+*.nsp
+*.xci
+*.wad
+
+# Build products and diagnostics
+/build/
+/out/
+/stage-xbox/
+/dist/
+*.msix
+*.appx
+*.appxbundle
+*.log
+*.dmp
+
+# Signing material
+*.cer
+*.pfx
+*.p12
+*.pem
+*.key
+
+# Local IDE and OS state
+.vs/
+.vscode/
+.idea/
+__pycache__/
+*.pyc

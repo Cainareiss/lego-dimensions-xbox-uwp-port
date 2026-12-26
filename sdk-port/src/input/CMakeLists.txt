@@ -1,0 +1,54 @@
+# rexinput - Input system library
+# Input system and drivers for Xbox 360 controller emulation
+
+add_library(rexinput OBJECT
+    input_system.cpp
+    device_assignment.cpp
+    state_merge.cpp
+    mnk/mnk_input_driver.cpp
+    nop/nop_input_driver.cpp
+    portal/portal.cpp
+    portal/emulated_toypad.cpp
+)
+add_library(rex::input ALIAS rexinput)
+
+rex_target_pch(rexinput
+    <mutex>
+    <rex/math.h>
+    <rex/string.h>
+    <rex/memory.h>
+    <rex/filesystem.h>
+    <rex/thread.h>
+    <rex/thread/mutex.h>
+    <rex/ppc/context.h>
+    <rex/system/kernel_state.h>
+    <rex/system/xthread.h>
+    <rex/ui/window.h>
+    <rex/ui/presenter.h>
+)
+
+target_include_directories(rexinput PUBLIC
+    $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
+)
+if(WIN32 AND NOT REXGLUE_XBOX_UWP)
+    target_sources(rexinput PRIVATE sdl/sdl_input_driver.cpp xinput/xinput_input_driver.cpp
+                                    portal/hardware_portal.cpp)
+elseif(WIN32)
+    # UWP imports the supported XInput API from XInputUap; it cannot load a
+    # desktop xinput DLL or rely on the disabled SDL desktop joystick backend.
+    target_sources(rexinput PRIVATE xinput/xinput_input_driver.cpp)
+    target_link_libraries(rexinput PUBLIC xinputuap)
+else()
+    target_sources(rexinput PRIVATE sdl/sdl_input_driver.cpp)
+endif()
+
+target_link_libraries(rexinput PUBLIC rexcore rexui)
+if(NOT REXGLUE_XBOX_UWP)
+    target_link_libraries(rexinput PUBLIC SDL3::SDL3)
+endif()
+if(WIN32 AND NOT REXGLUE_XBOX_UWP)
+    # Loopback listener in portal/emulated_toypad.cpp; libusb for the
+    # physical portal passthrough in portal/hardware_portal.cpp.
+    target_link_libraries(rexinput PUBLIC ws2_32 PRIVATE libusb)
+endif()
